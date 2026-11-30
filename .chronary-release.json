@@ -1,9 +1,9 @@
 {
   "artifact": "schemas",
-  "version": "0.8.5",
-  "public_tag": "v0.8.5",
-  "private_source_sha": "ad023dae42ed42be2e22bcc9da1f0d095032cf00",
-  "private_release_tag": "public-release/20261127.1-ad023da",
+  "version": "0.8.6",
+  "public_tag": "v0.8.6",
+  "private_source_sha": "cc42e3a81dc6875d93dc1fe6fa34ecc149c5043e",
+  "private_release_tag": "public-release/20261130.1-cc42e3a",
   "publish_registry": true,
-  "generated_at": "2026-11-27T19:34:19.640Z"
+  "generated_at": "2026-11-30T02:36:01.837Z"
 }

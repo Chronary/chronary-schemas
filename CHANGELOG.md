@@ -2,21 +2,25 @@
 
 All notable changes to `@chronary/schemas` will be documented in this file starting with the soft-launch release.
 
-## 0.8.5 — unreleased
+## 0.8.6 — unreleased
+
+- The package entry point now exports `normalizeDisplayName()`, which the changelog announced but 0.8.3 to 0.8.5 did not export (#3034). The announcement sat under 0.8.2, which did not have it; it is now under 0.8.3, the first version that shipped name normalisation. It also exports `ProposalSlotSchema`, `AgentStatusEnum`, `HOLD_TTL_MIN_SECONDS` and `HOLD_TTL_MAX_SECONDS`, which were defined but unreachable.
+
+## 0.8.5 — 2026-11-27
 
 - `CreateCalendarSchema` and `UpdateCalendarSchema` accept an optional boolean `prevent_overlaps`: the double-booking guarantee, under which the calendar refuses any event that would overlap an active event on it (#595).
 
-## 0.8.4 — 2026-11-25
+## 0.8.4 — 2026-11-26
 
 - `EventCreatedPayloadSchema` and `EventUpdatedPayloadSchema` now declare the top-level `calendar_id` that every `event.created` and `event.updated` delivery carries (#2796), so the inferred types expose it without a cast. A payload without `calendar_id` now fails `parseWebhookEvent`. Every real delivery has always carried it; the sample that `POST /v1/webhooks/:id/test` sends carries it from this API release on, so a test delivery from an older API fails the new schema.
 
 ## 0.8.3 — 2026-11-25
 
 - Fix the temporal-hold webhook payload schemas to match what the API sends (#2784). `parseWebhookEvent` rejected every real `event.hold_created` and `event.hold_confirmed` delivery. `EventHoldCreatedPayloadSchema` and `EventHoldConfirmedPayloadSchema` are now `{ calendar_id, event }` (the full event row, like `event.created`), no longer the lifecycle fields or a bare `event_id`. `EventHoldExpiredPayloadSchema` and `EventHoldReleasedPayloadSchema` now also require `calendar_id`, which every delivery carries, next to `event_id`.
+- Calendar and agent `name` fields are normalised the way the API now stores them (#2500): format characters (Unicode Cf: zero-width space, bidi controls, soft hyphen; zero-width joiner and non-joiner are kept for emoji, Persian and Indic scripts) removed, then Unicode NFC, every whitespace run (tabs, newlines, non-breaking spaces) replaced by one space, ends trimmed. The 255-character limit applies to the normalised value; a name with no visible character (whitespace only, only zero-width joiners, braille blank, Hangul filler) or with a control character fails. New export `normalizeDisplayName()`.
 
 ## 0.8.2 — 2026-11-22
 
-- Calendar and agent `name` fields are normalised the way the API now stores them (#2500): format characters (Unicode Cf: zero-width space, bidi controls, soft hyphen; zero-width joiner and non-joiner are kept for emoji, Persian and Indic scripts) removed, then Unicode NFC, every whitespace run (tabs, newlines, non-breaking spaces) replaced by one space, ends trimmed. The 255-character limit applies to the normalised value; a name with no visible character (whitespace only, only zero-width joiners, braille blank, Hangul filler) or with a control character fails. New export `normalizeDisplayName()`.
 - All-day events are normalised to whole UTC days, matching the API (#2566). With `all_day: true`, `CreateEventSchema` outputs `start_time` as midnight UTC of the date written in `start_time` (in its own offset, so `2026-07-04T00:00:00+09:00` is 4 July) and `end_time` as midnight UTC after the last day the end touches (exclusive; `T23:59:59` covers that whole day), at least one day. `UpdateEventSchema` does the same when the body sets `all_day: true`, snapping only the bounds that were sent. Timed events are unchanged. The API's availability and conflict checks treat an all-day event as busy for those whole UTC days.
 - `UpdateEventSchema` rejects a body whose `end_time` is not after its `start_time`, as the API does.
 - `CreateCalendarSchema.timezone`, `UpdateCalendarSchema.timezone` and `UpdateAvailabilityRulesSchema.timezone` reject a time zone name the API does not accept (it accepts an IANA name such as `America/New_York` or a UTC offset like `+05:00`; `America/New York` and `GMT+5` fail), matching the API (#2512).

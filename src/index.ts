@@ -74,8 +74,17 @@ export {
   type ListAgentsQuery,
 
   // Scheduling / proposals
+  ProposalSlotSchema,
   CreateProposalSchema,
   RespondToProposalSchema,
   type CreateProposalInput,
   type RespondToProposalInput,
+
+  // Agent status and hold lifetime
+  AgentStatusEnum,
+  HOLD_TTL_MIN_SECONDS,
+  HOLD_TTL_MAX_SECONDS,
+
+  // Display names (calendar and agent `name`), normalised as the API stores them
+  normalizeDisplayName,
 } from './shared';
